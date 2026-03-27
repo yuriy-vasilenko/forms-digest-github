@@ -1,0 +1,35 @@
+name: Daily digest to Telegram
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 16 * * *'
+      timezone: 'Europe/Moscow'
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Send digest
+        env:
+          FORMS_OAUTH_TOKEN: ${{ secrets.FORMS_OAUTH_TOKEN }}
+          SURVEY_ID: ${{ secrets.SURVEY_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TIMEZONE: 'Europe/Moscow'
+          FIELD_INITIATOR: 'Инициатор'
+          FIELD_TASK: 'Краткая задача / проблема'
+          DIGEST_SCOPE: 'today'
+          TITLE_PREFIX: 'Список задач'
+        run: python daily_digest.py
